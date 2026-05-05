@@ -1,0 +1,22 @@
+# Blorp static frontend (nginx) on the same Droplet as Lemmy.
+# Copy droplet.env.example → .env in this directory, adjust values, then:
+#   docker compose up -d
+#
+# Bind to loopback so only the host reverse proxy (nginx/Caddy) should reach Blorp.
+# Point https://vibecodecollab.com at 127.0.0.1:8080 from that proxy.
+
+services:
+  blorp:
+    # After a v* tag build, images are at ghcr.io/<github-username>/blorp:latest
+    image: ghcr.io/ateames/blorp:latest
+    pull_policy: always
+    # If you prefer to build on the Droplet instead of GHCR, remove `image` / `pull_policy`
+    # and use:
+    #   build:
+    #     context: ..
+    #     dockerfile: Dockerfile
+    container_name: blorp
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:80"
